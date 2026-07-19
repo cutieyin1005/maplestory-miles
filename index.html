@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>楓之谷 楓幣 ⇄ 楓點/里程 換算器</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons for gaming style -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        maple: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                            orange: '#ff9000',
+                            dark: '#1e1b18'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #121214;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(35, 100%, 8%, 0.5) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(20, 100%, 8%, 0.5) 0px, transparent 50%);
+        }
+        /* Custom scrollbar for history */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1b18;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b45309;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff9000;
+        }
+    </style>
+</head>
+<body class="text-gray-100 font-sans min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="relative overflow-hidden bg-gradient-to-b from-maple-900/40 to-transparent pt-8 pb-6 border-b border-maple-900/30">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="inline-flex items-center justify-center space-x-2 bg-maple-950/80 border border-maple-500/30 px-4 py-1.5 rounded-full mb-4 shadow-lg shadow-amber-950/20">
+                <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-xs font-semibold text-maple-300 tracking-wider">楓之谷冒險必備工具</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-maple-300 via-maple-orange to-amber-300 flex items-center justify-center gap-3">
+                <!-- SVG Maple Leaf Icon -->
+                <svg class="w-9 h-9 fill-current text-maple-orange filter drop-shadow-[0_2px_8px_rgba(255,144,0,0.5)]" viewBox="0 0 24 24">
+                    <path d="M12,2C11.5,4 10,5.5 8,6C9.5,7 10,8.5 10,10C8,9.5 6,8.5 4,10C5.5,11.5 7,12 8.5,12C7,13.5 5,14.5 3,16C5,15.5 7,15.5 9,16.5C8,18 7,20 8,21C9,19.5 10.5,18.5 12,19.5C13.5,18.5 15,19.5 16,21C17,20 16,18 15,16.5C17,15.5 19,15.5 21,16C19,14.5 17,13.5 15.5,12C17,12 18.5,11.5 20,10C18,8.5 16,9.5 14,10C14,8.5 14.5,7 16,6C14,5.5 12.5,4 12,2Z"/>
+                </svg>
+                楓幣 ⇄ 里程/楓點 換算器
+            </h1>
+            <p class="text-gray-400 text-sm mt-2 max-w-lg mx-auto">
+                輸入楓幣市集即時匯率，秒懂購買點數商品折合多少楓幣！
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 mt-8 grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Core Controls & Rate settings -->
+        <div class="md:col-span-8 space-y-6">
+            
+            <!-- Rate Setting Card -->
+            <div class="bg-gray-900/80 backdrop-blur-md rounded-2xl p-6 border border-gray-800 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-maple-orange to-amber-500"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-coins text-maple-orange text-xl"></i>
+                        <h2 class="text-lg font-bold text-gray-100">設定當前市集匯率</h2>
+                    </div>
+                    <span class="text-xs bg-gray-800 text-gray-400 px-2.5 py-1 rounded-md border border-gray-700">單位：萬楓幣 / 點數</span>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1.5">固定基底楓幣</label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <input type="text" readonly value="1,000 萬" class="block w-full bg-gray-950 border border-gray-800 text-gray-500 rounded-xl px-4 py-3 text-sm focus:outline-none cursor-not-allowed">
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <span class="text-xs text-gray-500 font-bold">楓幣 (Meso)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="rateInput" class="block text-xs font-semibold text-maple-300 mb-1.5 flex justify-between">
+                            <span>等於多少里程/楓點</span>
+                            <span class="text-gray-500">(可自訂輸入)</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <input type="number" id="rateInput" value="9500" min="0.1" step="0.1" 
+                                   class="block w-full bg-gray-950 border border-maple-500/50 text-maple-orange rounded-xl px-4 py-3 text-lg font-bold focus:ring-2 focus:ring-maple-500 focus:border-transparent outline-none transition-all">
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <span class="text-xs text-maple-400 font-bold">點 (Points)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tax Settings -->
+                <div class="mt-4 pt-4 border-t border-gray-800/60 flex items-center justify-between">
+                    <label class="flex items-center cursor-pointer select-none">
+                        <div class="relative">
+                            <input type="checkbox" id="taxToggle" checked class="sr-only peer">
+                            <div class="w-10 h-5 bg-gray-800 rounded-full transition-colors duration-200 ease-in-out peer-checked:bg-maple-orange"></div>
+                            <div class="dot absolute left-1 top-1 bg-gray-400 w-3 h-3 rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5 peer-checked:bg-white"></div>
+                        </div>
+                        <span class="ml-3 text-xs text-gray-400 font-medium hover:text-gray-300 transition-colors">加計楓幣市集交易稅 (1%)</span>
+                    </label>
+                    <span id="currentRateText" class="text-xs text-amber-500/80 italic font-mono">1 點 ≒ 22.22 萬楓幣</span>
+                </div>
+            </div>
+
+            <!-- Exchange Tabs & Workstation -->
+            <div class="bg-gray-900/80 backdrop-blur-md rounded-2xl border border-gray-800 shadow-xl overflow-hidden">
+                <!-- Tab Headers -->
+                <div class="flex border-b border-gray-800">
+                    <button id="tabItemToMeso" onclick="switchTab('itemToMeso')" 
+                            class="flex-1 py-4 text-center font-bold text-sm transition-all border-b-2 border-maple-orange bg-gray-900 text-maple-orange">
+                        <i class="fa-solid fa-cart-shopping mr-1.5"></i>里程道具 ➔ 換算楓幣
+                    </button>
+                    <button id="tabMesoToItem" onclick="switchTab('mesoToItem')" 
+                            class="flex-1 py-4 text-center font-bold text-sm text-gray-400 hover:text-gray-200 hover:bg-gray-950/40 transition-all border-b-2 border-transparent">
+                        <i class="fa-solid fa-wallet mr-1.5"></i>現有楓幣 ➔ 能買多少點
+                    </button>
+                </div>
+
+                <!-- Tab Content 1: Item Point -> Meso cost -->
+                <div id="contentItemToMeso" class="p-6 space-y-6">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">輸入商品點數或里程價格</label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                                <i class="fa-solid fa-tag"></i>
+                            </div>
+                            <input type="number" id="itemPointsInput" value="7100" min="1" placeholder="例如：7100 里程的白金神奇剪刀" 
+                                   class="block w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-16 py-3.5 text-lg font-bold text-gray-100 focus:ring-2 focus:ring-maple-500 focus:border-transparent outline-none transition-all">
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                <span class="text-sm text-gray-400 font-bold">點 / 里程</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Panel -->
+                    <div class="bg-gray-950/60 rounded-xl p-5 border border-gray-800 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-3 opacity-10">
+                            <i class="fa-solid fa-sack-dollar text-6xl text-maple-orange"></i>
+                        </div>
+                        <span class="text-xs text-gray-400 block mb-1 font-semibold">折合所需楓幣金額</span>
+                        <div class="flex flex-wrap items-baseline gap-2">
+                            <span id="mesoResultFormatted" class="text-3xl font-black text-amber-400 tracking-tight">2,222 萬</span>
+                            <span id="mesoResultRaw" class="text-xs text-gray-500">(22,222,222 楓幣)</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-info"></i>
+                            此價格以 <span id="resRateRef">1000萬 = 45點</span> 計算<span id="resTaxRef">（已含 1% 市集交易稅補貼）</span>
+                        </p>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div>
+                        <button onclick="saveToHistory('cost')" class="w-full bg-gradient-to-r from-maple-600 to-maple-orange hover:from-maple-500 hover:to-amber-500 text-gray-950 font-black py-3.5 rounded-xl shadow-lg shadow-maple-950/30 transition-all duration-150 active:scale-[0.98] text-center flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bookmark"></i> 儲存至計算紀錄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Content 2: Meso Amount -> Points -->
+                <div id="contentMesoToItem" class="p-6 space-y-6 hidden">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">輸入您擁有的楓幣數量</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="relative rounded-xl shadow-sm">
+                                <input type="number" id="mesoInputYi" value="0" min="0" placeholder="億" 
+                                       class="block w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-base font-bold text-gray-100 focus:ring-2 focus:ring-maple-500 focus:border-transparent outline-none">
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <span class="text-xs text-gray-500">億</span>
+                                </div>
+                            </div>
+                            <div class="relative rounded-xl shadow-sm">
+                                <input type="number" id="mesoInputWan" value="5000" min="0" max="9999" placeholder="萬" 
+                                       class="block w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-base font-bold text-gray-100 focus:ring-2 focus:ring-maple-500 focus:border-transparent outline-none">
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <span class="text-xs text-gray-500">萬</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Panel -->
+                    <div class="bg-gray-950/60 rounded-xl p-5 border border-gray-800 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-3 opacity-10">
+                            <i class="fa-solid fa-ticket text-6xl text-maple-orange"></i>
+                        </div>
+                        <span class="text-xs text-gray-400 block mb-1 font-semibold">可兌換得點數/里程</span>
+                        <div class="flex items-baseline gap-2">
+                            <span id="pointsResult" class="text-3xl font-black text-maple-orange tracking-tight">225.0 點</span>
+                            <span class="text-xs text-gray-500">里程/楓點</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-info"></i>
+                            已根據匯率換算完成<span id="resTaxRefMeso">（已扣除 1% 市集交易稅）</span>
+                        </p>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div>
+                        <button onclick="saveToHistory('points')" class="w-full bg-gradient-to-r from-maple-600 to-maple-orange hover:from-maple-500 hover:to-amber-500 text-gray-950 font-black py-3.5 rounded-xl shadow-lg shadow-maple-950/30 transition-all duration-150 active:scale-[0.98] text-center flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bookmark"></i> 儲存至計算紀錄
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Toast message element -->
+            <div id="toastMessage" class="fixed bottom-6 right-6 z-50 bg-gray-900 border border-maple-500 text-gray-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+                <i class="fa-solid fa-circle-check text-green-400"></i>
+                <span id="toastText">已成功複製</span>
+            </div>
+
+            <!-- Popular Items Presets Card -->
+            <div class="bg-gray-900/80 backdrop-blur-md rounded-2xl p-6 border border-gray-800 shadow-xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-tags text-maple-orange text-lg"></i>
+                    <h2 class="text-base font-bold text-gray-100">剪刀快捷換算 (自動帶入)</h2>
+                </div>
+                <p class="text-xs text-gray-400 mb-4">點擊下方剪刀道具，可快速自動代入上方「點數換算楓幣」：</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="presetItemsContainer">
+                    <!-- Presets will be injected dynamically via JS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Info & History panel -->
+        <div class="md:col-span-4 space-y-6"
+
+            <!-- History Log Card -->
+            <div class="bg-gray-900/80 backdrop-blur-md rounded-2xl p-5 border border-gray-800 shadow-xl flex flex-col max-h-[420px]">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-history text-gray-400"></i>
+                        <h3 class="text-sm font-bold text-gray-100">計算紀錄</h3>
+                    </div>
+                    <button onclick="clearHistory()" class="text-[10px] text-gray-500 hover:text-red-400 transition-colors">
+                        <i class="fa-solid fa-trash-can mr-1"></i>清空
+                    </button>
+                </div>
+
+                <!-- History List -->
+                <div id="historyList" class="space-y-2 overflow-y-auto flex-1 pr-1 text-xs">
+                    <!-- History records will show here -->
+                    <div class="text-center text-gray-600 py-6 italic">
+                        尚無計算紀錄
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Small Credits -->
+            <div class="text-center text-[11px] text-gray-600 space-y-1">
+                <p>© 2026 MapleStory Tools. 本工具僅供換算參考</p>
+                <p>非官方提供，資料不與遊戲數據同步</p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        // State variables
+        let currentTab = 'itemToMeso';
+        let calculationHistory = [];
+
+        // Preset Popular Items Config (Only Scissors Kept)
+        const PRESETS = [
+            { id: 'plat_scissors_mil', name: '白金神奇剪刀 (里程)', points: 7100, icon: '💎' },
+            { id: 'silver_scissors_mil', name: '神奇剪刀 (里程)', points: 3900, icon: '✂️' }
+        ];
+
+        // On window load
+        window.onload = function() {
+            loadPresets();
+            loadHistoryFromStorage();
+            
+            // Set up live trigger on rates & values
+            document.getElementById('rateInput').addEventListener('input', runLiveCalculations);
+            document.getElementById('taxToggle').addEventListener('change', runLiveCalculations);
+            document.getElementById('itemPointsInput').addEventListener('input', runLiveCalculations);
+            document.getElementById('mesoInputYi').addEventListener('input', runLiveCalculations);
+            document.getElementById('mesoInputWan').addEventListener('input', runLiveCalculations);
+
+            // Initial Calculations
+            runLiveCalculations();
+        };
+
+
+        /**
+         * Core Calculation and formatting of Meso
+         * TWMS rate format: 10,000,000 Meso = rate points
+         */
+        function runLiveCalculations() {
+            const rateInput = parseFloat(document.getElementById('rateInput').value) || 9500;
+            const useTax = document.getElementById('taxToggle').checked;
+            
+            // Show conversion detail helper text
+            const basicCostPerPoint = 10000000 / rateInput; // base Meso cost of 1 point
+            const taxAdjustedCost = useTax ? (basicCostPerPoint / 0.99) : basicCostPerPoint;
+            
+            // Update the display text: 1 point = XX Meso
+            const formattedPointCost = formatMesoShorthand(taxAdjustedCost);
+            document.getElementById('currentRateText').innerText = `1 點 ≒ ${formattedPointCost}楓幣`;
+            
+            // Update placeholders & context refs
+            document.getElementById('resRateRef').innerText = `1000萬 = ${rateInput}點`;
+            document.getElementById('resTaxRef').style.display = useTax ? 'inline' : 'none';
+            document.getElementById('resTaxRefMeso').style.display = useTax ? 'inline' : 'none';
+
+            // Run calculations for currently active tab
+            if (currentTab === 'itemToMeso') {
+                calculateCost();
+            } else {
+                calculatePoints();
+            }
+
+            // Update item grid prices
+            updatePresetMesoEstimates(taxAdjustedCost);
+        }
+
+        /**
+         * Tab switching logic
+         */
+        function switchTab(tabId) {
+            currentTab = tabId;
+            const tabCost = document.getElementById('tabItemToMeso');
+            const tabMeso = document.getElementById('tabMesoToItem');
+            const contentCost = document.getElementById('contentItemToMeso');
+            const contentMeso = document.getElementById('contentMesoToItem');
+
+            if (tabId === 'itemToMeso') {
+                tabCost.classList.add('border-maple-orange', 'text-maple-orange');
+                tabCost.classList.remove('text-gray-400', 'border-transparent');
+                tabMeso.classList.remove('border-maple-orange', 'text-maple-orange');
+                tabMeso.classList.add('text-gray-400', 'border-transparent');
+                
+                contentCost.classList.remove('hidden');
+                contentMeso.classList.add('hidden');
+                calculateCost();
+            } else {
+                tabMeso.classList.add('border-maple-orange', 'text-maple-orange');
+                tabMeso.classList.remove('text-gray-400', 'border-transparent');
+                tabCost.classList.remove('border-maple-orange', 'text-maple-orange');
+                tabCost.classList.add('text-gray-400', 'border-transparent');
+                
+                contentMeso.classList.remove('hidden');
+                contentCost.classList.add('hidden');
+                calculatePoints();
+            }
+        }
+
+
+        /**
+         * Calculates required Meso based on specified Item points
+         */
+        function calculateCost() {
+            const points = parseFloat(document.getElementById('itemPointsInput').value) || 0;
+            const rate = parseFloat(document.getElementById('rateInput').value) || 9500;
+            const useTax = document.getElementById('taxToggle').checked;
+
+            if (points <= 0) {
+                document.getElementById('mesoResultFormatted').innerText = '0 楓幣';
+                document.getElementById('mesoResultRaw').innerText = '(0)';
+                return;
+            }
+
+            // Calculations
+            let rawMeso = points * (10000000 / rate);
+            if (useTax) {
+                // If buyer needs X points, they must pay more Meso or account for tax
+                rawMeso = rawMeso / 0.99; 
+            }
+
+            rawMeso = Math.round(rawMeso);
+
+            // Display results
+            document.getElementById('mesoResultFormatted').innerText = formatMesoShorthand(rawMeso);
+            document.getElementById('mesoResultRaw').innerText = `(${formatNumberWithCommas(rawMeso)} 楓幣)`;
+        }
+
+        /**
+         * Calculates obtainable Points based on specified Meso holdings
+         */
+        function calculatePoints() {
+            const yiValue = parseFloat(document.getElementById('mesoInputYi').value) || 0;
+            const wanValue = parseFloat(document.getElementById('mesoInputWan').value) || 0;
+            const rate = parseFloat(document.getElementById('rateInput').value) || 9500;
+            const useTax = document.getElementById('taxToggle').checked;
+
+            const totalMeso = (yiValue * 100000000) + (wanValue * 10000);
+
+            if (totalMeso <= 0) {
+                document.getElementById('pointsResult').innerText = '0.0 點';
+                return;
+            }
+
+            // Calculation
+            let rawPoints = (totalMeso / 10000000) * rate;
+            if (useTax) {
+                // Seller sells Meso to get points, gets 1% taxed points
+                rawPoints = rawPoints * 0.99;
+            }
+
+            // Decimals formatting
+            document.getElementById('pointsResult').innerText = `${rawPoints.toFixed(1)} 點`;
+        }
+
+
+        /**
+         * Loads preset items into the UI
+         */
+        function loadPresets() {
+            const container = document.getElementById('presetItemsContainer');
+            container.innerHTML = '';
+
+            PRESETS.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectPreset(item.points, item.name);
+                btn.className = "flex items-center justify-between p-3 bg-gray-950/80 hover:bg-gray-800 border border-gray-800 hover:border-amber-500/50 rounded-xl transition-all duration-150 text-left group";
+                
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">${item.icon}</span>
+                        <div>
+                            <span class="text-xs font-bold text-gray-200 block group-hover:text-amber-400 transition-colors">${item.name}</span>
+                            <span class="text-[10px] text-gray-400">${item.points} 里程/點</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-amber-500 block" id="preset_est_${item.id}">- 楓幣</span>
+                        <span class="text-[9px] text-gray-500">預估</span>
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * Live updates estimated prices next to presets based on rate
+         */
+        function updatePresetMesoEstimates(costPerPoint) {
+            PRESETS.forEach(item => {
+                const element = document.getElementById(`preset_est_${item.id}`);
+                if (element) {
+                    const estMeso = Math.round(item.points * costPerPoint);
+                    element.innerText = formatMesoShorthand(estMeso);
+                }
+            });
+        }
+
+        /**
+         * Applies a preset into input and calculates
+         */
+        function selectPreset(points, name) {
+            // Switch tab to itemToMeso if not already there
+            switchTab('itemToMeso');
+            
+            const pointsInput = document.getElementById('itemPointsInput');
+            pointsInput.value = points;
+            
+            // Little highlight animation
+            pointsInput.classList.add('ring-2', 'ring-amber-400');
+            setTimeout(() => {
+                pointsInput.classList.remove('ring-2', 'ring-amber-400');
+            }, 500);
+
+            // Re-run calculations
+            calculateCost();
+            showToast(`已套用：${name} (${points} 點)`);
+        }
+
+
+        /**
+         * Saves current calc state into calculations log
+         */
+        function saveToHistory(type) {
+            const rate = parseFloat(document.getElementById('rateInput').value) || 9500;
+            const useTax = document.getElementById('taxToggle').checked ? "含1%稅" : "無稅";
+            let recordText = "";
+
+            if (type === 'cost') {
+                const pts = parseFloat(document.getElementById('itemPointsInput').value) || 0;
+                const resultText = document.getElementById('mesoResultFormatted').innerText;
+                if (pts <= 0) return;
+                recordText = `[買物] ${pts}點 ➔ ${resultText} (匯率:${rate}, ${useTax})`;
+            } else {
+                const yi = parseFloat(document.getElementById('mesoInputYi').value) || 0;
+                const wan = parseFloat(document.getElementById('mesoInputWan').value) || 0;
+                const totalMesoStr = `${yi > 0 ? yi + '億' : ''}${wan}萬`;
+                const resultText = document.getElementById('pointsResult').innerText;
+                if (yi === 0 && wan === 0) return;
+                recordText = `[售金] ${totalMesoStr}楓幣 ➔ ${resultText} (匯率:${rate}, ${useTax})`;
+            }
+
+            // Insert at the top
+            calculationHistory.unshift({
+                id: Date.now(),
+                text: recordText,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+
+            // Keep top 10 logs
+            if (calculationHistory.length > 15) {
+                calculationHistory.pop();
+            }
+
+            saveHistoryToStorage();
+            renderHistory();
+            showToast("計算紀錄已存檔");
+        }
+
+        /**
+         * Renders the local array to the screen
+         */
+        function renderHistory() {
+            const listContainer = document.getElementById('historyList');
+            
+            if (calculationHistory.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center text-gray-600 py-6 italic">
+                        尚無計算紀錄
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            calculationHistory.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "p-2.5 bg-gray-950/50 rounded-lg border border-gray-800 flex items-start justify-between gap-2 hover:bg-gray-950 transition-colors";
+                div.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <span class="text-[10px] text-gray-500 block">${item.time}</span>
+                        <p class="text-gray-300 font-medium break-all select-all">${item.text}</p>
+                    </div>
+                    <button onclick="deleteRecord(${item.id})" class="text-gray-600 hover:text-red-400 transition-colors self-center p-1" title="刪除此筆">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function deleteRecord(id) {
+            calculationHistory = calculationHistory.filter(item => item.id !== id);
+            saveHistoryToStorage();
+            renderHistory();
+        }
+
+        function clearHistory() {
+            calculationHistory = [];
+            saveHistoryToStorage();
+            renderHistory();
+            showToast("歷史紀錄已清空");
+        }
+
+        function saveHistoryToStorage() {
+            localStorage.setItem('maple_calc_history_v1', JSON.stringify(calculationHistory));
+        }
+
+        function loadHistoryFromStorage() {
+            const saved = localStorage.getItem('maple_calc_history_v1');
+            if (saved) {
+                try {
+                    calculationHistory = JSON.parse(saved);
+                    renderHistory();
+                } catch(e) {
+                    calculationHistory = [];
+                }
+            }
+        }
+
+
+        /**
+         * Utility to display Meso in player-friendly 'X億Y萬' format
+         */
+        function formatMesoShorthand(value) {
+            if (value < 10000) {
+                return `${value} 楓幣`;
+            }
+            
+            const yi = Math.floor(value / 100000000);
+            const remainingMeso = value % 100000000;
+            const wan = Math.floor(remainingMeso / 10000);
+            
+            let result = "";
+            if (yi > 0) {
+                result += `${yi} 億 `;
+            }
+            if (wan > 0 || yi > 0) {
+                // Format wan component with dynamic thousands separators if preferred
+                result += `${wan.toLocaleString()} 萬`;
+            } else {
+                result += `0 萬`;
+            }
+            
+            return result;
+        }
+
+        /**
+         * Adds commas to raw numbers (e.g. 1000000 -> 1,000,000)
+         */
+        function formatNumberWithCommas(x) {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        /**
+         * Show custom alert popup toast
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toastMessage');
+            const text = document.getElementById('toastText');
+            text.innerText = message;
+            
+            // Remove translation and fade-in
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
